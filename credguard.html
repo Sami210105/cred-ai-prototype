@@ -1,0 +1,1191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CredGuard AI — Loan Readiness Platform</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0d14;
+    --bg2: #0f1320;
+    --bg3: #141826;
+    --bg4: #1a2035;
+    --border: rgba(255,255,255,0.07);
+    --border2: rgba(255,255,255,0.12);
+    --gold: #e8a84c;
+    --gold2: #f5c878;
+    --gold-dim: rgba(232,168,76,0.12);
+    --gold-dim2: rgba(232,168,76,0.2);
+    --text: #e8eaf0;
+    --text2: #8892a4;
+    --text3: #4a5568;
+    --green: #2dd4a0;
+    --green-dim: rgba(45,212,160,0.12);
+    --red: #f87171;
+    --red-dim: rgba(248,113,113,0.12);
+    --blue: #60a5fa;
+    --blue-dim: rgba(96,165,250,0.1);
+    --purple: #a78bfa;
+    --radius: 12px;
+    --radius-lg: 18px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    height: 100vh;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* TOP NAV */
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 24px;
+    height: 56px;
+    background: var(--bg2);
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+    z-index: 10;
+  }
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 17px;
+    letter-spacing: -0.3px;
+    color: var(--text);
+  }
+  .logo-icon {
+    width: 30px; height: 30px;
+    background: linear-gradient(135deg, var(--gold), #c17820);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px;
+  }
+  .logo span { color: var(--gold); }
+  .topbar-right {
+    display: flex; align-items: center; gap: 12px;
+  }
+  .badge {
+    font-size: 11px; font-weight: 500;
+    padding: 4px 10px; border-radius: 20px;
+    background: var(--green-dim); color: var(--green);
+    border: 1px solid rgba(45,212,160,0.2);
+  }
+  .avatar {
+    width: 32px; height: 32px; border-radius: 50%;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 600; color: white;
+    cursor: pointer;
+  }
+
+  /* MAIN LAYOUT */
+  .main {
+    display: flex;
+    flex: 1;
+    overflow: hidden;
+  }
+
+  /* LEFT SIDEBAR */
+  .sidebar {
+    width: 230px;
+    background: var(--bg2);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    padding: 20px 0;
+    flex-shrink: 0;
+  }
+  .sidebar-section {
+    padding: 0 16px;
+    margin-bottom: 24px;
+  }
+  .sidebar-label {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    color: var(--text3);
+    margin-bottom: 10px;
+    padding: 0 4px;
+  }
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 12px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 400;
+    color: var(--text2);
+    margin-bottom: 2px;
+    transition: all 0.15s;
+    position: relative;
+  }
+  .nav-item:hover { background: var(--bg4); color: var(--text); }
+  .nav-item.active {
+    background: var(--gold-dim);
+    color: var(--gold);
+    font-weight: 500;
+  }
+  .nav-item.active::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 6px; bottom: 6px;
+    width: 3px; border-radius: 0 2px 2px 0;
+    background: var(--gold);
+  }
+  .step-dot {
+    width: 20px; height: 20px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 9px; font-weight: 700;
+    flex-shrink: 0;
+  }
+  .step-dot.done { background: var(--green-dim); color: var(--green); border: 1px solid rgba(45,212,160,0.3); }
+  .step-dot.active { background: var(--gold-dim2); color: var(--gold); border: 1px solid rgba(232,168,76,0.4); }
+  .step-dot.pending { background: var(--bg4); color: var(--text3); border: 1px solid var(--border); }
+
+  .sub-items { padding-left: 28px; }
+  .sub-item {
+    display: flex; align-items: center; gap: 8px;
+    padding: 7px 8px; border-radius: 8px;
+    font-size: 12px; color: var(--text3);
+    cursor: pointer; transition: all 0.15s;
+    margin-bottom: 1px;
+  }
+  .sub-item:hover { color: var(--text2); }
+  .sub-item.active { color: var(--gold); font-weight: 500; }
+  .sub-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--border2); flex-shrink: 0; }
+  .sub-item.active .sub-dot { background: var(--gold); }
+
+  .progress-section { padding: 0 16px; margin-top: auto; }
+  .progress-card {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px;
+  }
+  .progress-label { font-size: 11px; color: var(--text2); margin-bottom: 8px; }
+  .progress-bar { height: 4px; background: var(--bg4); border-radius: 2px; overflow: hidden; }
+  .progress-fill { height: 100%; background: linear-gradient(90deg, var(--gold), var(--gold2)); border-radius: 2px; width: 62%; transition: width 0.5s; }
+  .progress-num { font-size: 20px; font-weight: 700; font-family: 'Syne', sans-serif; color: var(--gold); margin-top: 6px; }
+  .progress-sub { font-size: 10px; color: var(--text3); }
+
+  /* CENTER FORM */
+  .center {
+    flex: 1;
+    overflow-y: auto;
+    padding: 28px 32px;
+    background: var(--bg);
+  }
+  .center::-webkit-scrollbar { width: 4px; }
+  .center::-webkit-scrollbar-track { background: transparent; }
+  .center::-webkit-scrollbar-thumb { background: var(--bg4); border-radius: 2px; }
+
+  .page-header { margin-bottom: 28px; }
+  .page-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 22px; font-weight: 700;
+    color: var(--text); margin-bottom: 4px;
+  }
+  .page-sub { font-size: 13px; color: var(--text2); }
+
+  .section-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 22px 24px;
+    margin-bottom: 16px;
+  }
+  .section-header { margin-bottom: 18px; }
+  .section-title { font-size: 14px; font-weight: 600; color: var(--text); margin-bottom: 3px; }
+  .section-desc { font-size: 12px; color: var(--text2); }
+
+  .form-grid {
+    display: grid;
+    gap: 16px;
+  }
+  .form-grid-2 { grid-template-columns: 1fr 1fr; }
+  .form-grid-3 { grid-template-columns: 1fr 1fr 1fr; }
+  .form-grid-auto { grid-template-columns: 2fr 1fr 120px; }
+
+  .field { display: flex; flex-direction: column; gap: 6px; }
+  .field-label {
+    font-size: 11px; font-weight: 500; letter-spacing: 0.5px;
+    text-transform: uppercase; color: var(--text2);
+    display: flex; align-items: center; gap: 4px;
+  }
+  .field-label .req { color: var(--gold); font-size: 10px; }
+  .field-label .ai-tag {
+    font-size: 9px; background: var(--gold-dim); color: var(--gold);
+    padding: 1px 6px; border-radius: 4px; text-transform: none; letter-spacing: 0;
+    font-weight: 500; border: 1px solid rgba(232,168,76,0.2);
+  }
+
+  input, select {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 14px;
+    font-size: 14px;
+    font-family: 'DM Sans', sans-serif;
+    color: var(--text);
+    outline: none;
+    transition: all 0.15s;
+    width: 100%;
+    -webkit-appearance: none;
+  }
+  input:focus, select:focus {
+    border-color: rgba(232,168,76,0.5);
+    background: var(--bg4);
+    box-shadow: 0 0 0 3px rgba(232,168,76,0.08);
+  }
+  input::placeholder { color: var(--text3); }
+  select { cursor: pointer; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%238892a4' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 12px center; padding-right: 36px; }
+  select option { background: var(--bg3); }
+
+  .input-prefix {
+    position: relative;
+  }
+  .input-prefix .prefix {
+    position: absolute; left: 14px; top: 50%; transform: translateY(-50%);
+    font-size: 14px; color: var(--text2); pointer-events: none; z-index: 1;
+  }
+  .input-prefix input { padding-left: 26px; }
+
+  .checkbox-group { display: flex; flex-direction: column; gap: 10px; }
+  .checkbox-item {
+    display: flex; align-items: center; gap: 10px;
+    cursor: pointer; font-size: 13px; color: var(--text2);
+    padding: 10px 14px;
+    background: var(--bg3); border: 1px solid var(--border);
+    border-radius: 10px; transition: all 0.15s;
+  }
+  .checkbox-item:hover { border-color: var(--border2); color: var(--text); }
+  .checkbox-item.checked { border-color: rgba(232,168,76,0.3); color: var(--text); background: var(--gold-dim); }
+  .custom-cb {
+    width: 16px; height: 16px; border-radius: 4px;
+    border: 1.5px solid var(--border2); background: var(--bg4);
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0; transition: all 0.15s; font-size: 10px;
+  }
+  .checked .custom-cb { background: var(--gold); border-color: var(--gold); }
+
+  /* SCORE WIDGET */
+  .score-widget {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 20px 24px;
+    margin-bottom: 16px;
+    display: flex; align-items: center; gap: 20px;
+  }
+  .score-ring {
+    width: 72px; height: 72px; flex-shrink: 0;
+    position: relative;
+  }
+  .score-ring svg { transform: rotate(-90deg); }
+  .score-center {
+    position: absolute; inset: 0;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+  }
+  .score-num {
+    font-family: 'Syne', sans-serif;
+    font-size: 18px; font-weight: 800; color: var(--gold);
+    line-height: 1;
+  }
+  .score-label { font-size: 8px; color: var(--text3); margin-top: 1px; }
+  .score-info { flex: 1; }
+  .score-title { font-size: 14px; font-weight: 600; color: var(--text); margin-bottom: 4px; }
+  .score-desc { font-size: 12px; color: var(--text2); line-height: 1.5; }
+  .score-bars { display: flex; gap: 6px; margin-top: 10px; }
+  .score-bar-item { flex: 1; }
+  .score-bar-label { font-size: 10px; color: var(--text3); margin-bottom: 3px; }
+  .score-bar-track { height: 3px; background: var(--bg4); border-radius: 2px; }
+  .score-bar-fill { height: 100%; border-radius: 2px; }
+
+  /* SUGGESTIONS */
+  .suggestion-list { display: flex; flex-direction: column; gap: 8px; }
+  .suggestion-item {
+    display: flex; align-items: flex-start; gap: 10px;
+    padding: 12px 14px;
+    background: var(--bg3); border: 1px solid var(--border);
+    border-radius: 10px; font-size: 12px;
+  }
+  .suggestion-item.warn { border-color: rgba(248,113,113,0.2); background: rgba(248,113,113,0.04); }
+  .suggestion-item.ok { border-color: rgba(45,212,160,0.2); background: rgba(45,212,160,0.04); }
+  .suggestion-item.tip { border-color: rgba(232,168,76,0.2); background: rgba(232,168,76,0.04); }
+  .sug-icon { font-size: 14px; flex-shrink: 0; margin-top: 1px; }
+  .sug-text { color: var(--text2); line-height: 1.5; }
+  .sug-text strong { color: var(--text); font-weight: 500; }
+
+  /* FORM FOOTER */
+  .form-footer {
+    display: flex; justify-content: space-between; align-items: center;
+    padding-top: 20px; margin-top: 4px;
+  }
+  .btn {
+    padding: 10px 22px; border-radius: 10px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px; font-weight: 500;
+    cursor: pointer; border: none; transition: all 0.15s;
+  }
+  .btn-ghost {
+    background: var(--bg3); color: var(--text2);
+    border: 1px solid var(--border);
+  }
+  .btn-ghost:hover { background: var(--bg4); color: var(--text); }
+  .btn-primary {
+    background: linear-gradient(135deg, var(--gold), #c17820);
+    color: #0a0d14; font-weight: 600;
+  }
+  .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(232,168,76,0.3); }
+  .btn-primary:active { transform: translateY(0); }
+
+  /* RIGHT PANEL — AI ASSISTANT */
+  .ai-panel {
+    width: 320px;
+    background: var(--bg2);
+    border-left: 1px solid var(--border);
+    display: flex; flex-direction: column;
+    flex-shrink: 0;
+  }
+  .ai-tabs {
+    display: flex; border-bottom: 1px solid var(--border);
+    padding: 0 16px; gap: 0;
+  }
+  .ai-tab {
+    padding: 14px 14px;
+    font-size: 12px; font-weight: 500;
+    color: var(--text3); cursor: pointer;
+    border-bottom: 2px solid transparent;
+    transition: all 0.15s;
+  }
+  .ai-tab.active { color: var(--gold); border-bottom-color: var(--gold); }
+  .ai-tab:hover:not(.active) { color: var(--text2); }
+
+  .ai-body { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+  .ai-body::-webkit-scrollbar { width: 3px; }
+  .ai-body::-webkit-scrollbar-thumb { background: var(--bg4); border-radius: 2px; }
+
+  .msg {
+    display: flex; flex-direction: column; gap: 4px;
+    animation: fadeUp 0.3s ease;
+  }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .msg-meta { font-size: 10px; color: var(--text3); padding: 0 4px; }
+  .msg-bubble {
+    padding: 11px 14px;
+    border-radius: 12px;
+    font-size: 12px; line-height: 1.6;
+  }
+  .msg-bubble.user {
+    background: var(--gold-dim2);
+    border: 1px solid rgba(232,168,76,0.2);
+    color: var(--text); margin-left: 20px;
+  }
+  .msg-bubble.ai {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    color: var(--text2);
+  }
+  .msg-bubble.ai strong { color: var(--text); font-weight: 500; }
+  .msg-bubble ul { padding-left: 14px; margin-top: 6px; }
+  .msg-bubble li { margin-bottom: 4px; }
+
+  .ai-header {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; gap: 10px;
+  }
+  .ai-avatar {
+    width: 28px; height: 28px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--gold), #c17820);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; flex-shrink: 0;
+  }
+  .ai-name { font-size: 12px; font-weight: 600; color: var(--text); }
+  .ai-status { font-size: 10px; color: var(--green); display: flex; align-items: center; gap: 4px; }
+  .ai-status::before { content: ''; width: 5px; height: 5px; border-radius: 50%; background: var(--green); display: inline-block; }
+
+  .ai-input-row {
+    padding: 12px 16px;
+    border-top: 1px solid var(--border);
+    display: flex; gap: 8px;
+  }
+  .ai-input {
+    flex: 1; background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 8px; padding: 8px 12px;
+    font-size: 12px; font-family: 'DM Sans', sans-serif;
+    color: var(--text); outline: none;
+    transition: all 0.15s;
+  }
+  .ai-input:focus { border-color: rgba(232,168,76,0.4); }
+  .ai-input::placeholder { color: var(--text3); }
+  .send-btn {
+    width: 32px; height: 32px; border-radius: 8px;
+    background: var(--gold);
+    border: none; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0; transition: all 0.15s;
+  }
+  .send-btn:hover { background: var(--gold2); }
+  .send-btn svg { width: 14px; height: 14px; fill: #0a0d14; }
+
+  /* SCAMSHIELD TAB */
+  .scam-card {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    margin-bottom: 10px;
+  }
+  .scam-header {
+    padding: 10px 14px;
+    display: flex; align-items: center; gap: 8px;
+    border-bottom: 1px solid var(--border);
+  }
+  .scam-badge { font-size: 9px; font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase; padding: 2px 8px; border-radius: 4px; }
+  .scam-badge.danger { background: var(--red-dim); color: var(--red); border: 1px solid rgba(248,113,113,0.2); }
+  .scam-badge.safe { background: var(--green-dim); color: var(--green); border: 1px solid rgba(45,212,160,0.2); }
+  .scam-body { padding: 12px 14px; font-size: 11px; color: var(--text2); line-height: 1.6; }
+  .scam-actions { display: flex; gap: 8px; padding: 10px 14px; border-top: 1px solid var(--border); }
+  .scam-btn {
+    flex: 1; padding: 7px; border-radius: 7px;
+    font-size: 11px; font-weight: 500;
+    border: none; cursor: pointer; transition: all 0.15s;
+    font-family: 'DM Sans', sans-serif;
+  }
+  .scam-btn.trust { background: var(--red-dim); color: var(--red); border: 1px solid rgba(248,113,113,0.2); }
+  .scam-btn.trust:hover { background: rgba(248,113,113,0.2); }
+  .scam-btn.report { background: var(--green-dim); color: var(--green); border: 1px solid rgba(45,212,160,0.2); }
+  .scam-btn.report:hover { background: rgba(45,212,160,0.2); }
+
+  .scam-result {
+    display: none;
+    padding: 12px 14px;
+    border-top: 1px solid var(--border);
+    font-size: 11px; line-height: 1.6;
+  }
+  .scam-result.show { display: block; }
+  .scam-result.correct { color: var(--green); }
+  .scam-result.wrong { color: var(--red); }
+
+  /* TYPING INDICATOR */
+  .typing {
+    display: flex; gap: 4px; padding: 10px 14px;
+    align-items: center;
+  }
+  .typing span {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: var(--text3); animation: bounce 1.2s infinite;
+  }
+  .typing span:nth-child(2) { animation-delay: 0.2s; }
+  .typing span:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes bounce {
+    0%, 60%, 100% { transform: translateY(0); }
+    30% { transform: translateY(-4px); }
+  }
+  .typing-bubble {
+    background: var(--bg3); border: 1px solid var(--border);
+    border-radius: 12px; display: none;
+  }
+  .typing-bubble.show { display: block; }
+
+  .ai-quick-prompts {
+    display: flex; flex-direction: column; gap: 6px;
+    padding: 0 0 4px;
+  }
+  .quick-prompt {
+    font-size: 11px; color: var(--text2);
+    padding: 8px 10px; border-radius: 8px;
+    background: var(--bg3); border: 1px solid var(--border);
+    cursor: pointer; transition: all 0.15s; line-height: 1.4;
+  }
+  .quick-prompt:hover { border-color: rgba(232,168,76,0.3); color: var(--gold); background: var(--gold-dim); }
+
+  .divider-label {
+    font-size: 10px; color: var(--text3);
+    text-align: center; position: relative;
+    margin: 4px 0;
+  }
+  .divider-label::before, .divider-label::after {
+    content: ''; position: absolute;
+    top: 50%; width: calc(50% - 30px);
+    height: 1px; background: var(--border);
+  }
+  .divider-label::before { left: 0; }
+  .divider-label::after { right: 0; }
+
+  /* SCAMSHIELD SCORE */
+  .scam-score-bar {
+    display: flex; align-items: center; gap: 8px;
+    padding: 10px 14px 14px;
+  }
+  .scam-score-label { font-size: 10px; color: var(--text2); white-space: nowrap; }
+  .scam-score-track { flex: 1; height: 4px; background: var(--bg4); border-radius: 2px; }
+  .scam-score-fill { height: 100%; border-radius: 2px; background: var(--green); width: 0%; transition: width 1s; }
+
+  /* TOOLTIP */
+  .tooltip { position: relative; }
+  .tooltip-text {
+    position: absolute; bottom: calc(100% + 8px); left: 50%;
+    transform: translateX(-50%); background: var(--bg4);
+    border: 1px solid var(--border2); border-radius: 8px;
+    padding: 6px 10px; font-size: 11px; color: var(--text2);
+    white-space: nowrap; pointer-events: none; opacity: 0;
+    transition: opacity 0.15s; z-index: 100;
+  }
+  .tooltip:hover .tooltip-text { opacity: 1; }
+
+  /* ANIMATIONS */
+  .section-card { animation: fadeIn 0.3s ease; }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .glow-text { color: var(--gold); }
+</style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <div class="logo">
+    <div class="logo-icon">🛡</div>
+    Cred<span>Guard</span> AI
+  </div>
+  <div style="font-size:12px;color:var(--text3);font-family:'Syne',sans-serif;letter-spacing:0.5px;">
+    LOAN READINESS PLATFORM
+  </div>
+  <div class="topbar-right">
+    <div class="badge">● Active Session</div>
+    <div style="font-size:12px;color:var(--text2);">Samidha R.</div>
+    <div class="avatar">SR</div>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+    <div class="sidebar-section">
+      <div class="sidebar-label">Application</div>
+
+      <div class="nav-item" onclick="goStep(0)" id="step0">
+        <div class="step-dot done">✓</div> Borrower Info
+      </div>
+      <div class="nav-item" onclick="goStep(1)" id="step1">
+        <div class="step-dot done">✓</div> Income Details
+      </div>
+      <div class="nav-item" onclick="goStep(2)" id="step2">
+        <div class="step-dot active">3</div> Loan & Property
+      </div>
+      <div class="sub-items" id="sub-items">
+        <div class="sub-item active" id="sub0">
+          <div class="sub-dot"></div> Loan Details
+        </div>
+        <div class="sub-item" id="sub1">
+          <div class="sub-dot"></div> Subject Property
+        </div>
+        <div class="sub-item" id="sub2">
+          <div class="sub-dot"></div> AI Readiness Score
+        </div>
+      </div>
+      <div class="nav-item" onclick="goStep(3)" id="step3">
+        <div class="step-dot pending">4</div> Documents
+      </div>
+      <div class="nav-item" onclick="goStep(4)" id="step4">
+        <div class="step-dot pending">5</div> Declarations
+      </div>
+    </div>
+
+    <div class="sidebar-section" style="border-top:1px solid var(--border);padding-top:20px;">
+      <div class="sidebar-label">Tools</div>
+      <div class="nav-item" onclick="switchAITab('scam')">
+        <span style="font-size:14px;">🛡</span> ScamShield
+      </div>
+      <div class="nav-item" onclick="switchAITab('twin')">
+        <span style="font-size:14px;">📊</span> Financial Twin
+      </div>
+    </div>
+
+    <div class="progress-section">
+      <div class="progress-card">
+        <div class="progress-label">Application Progress</div>
+        <div class="progress-bar"><div class="progress-fill" id="prog-fill"></div></div>
+        <div class="progress-num">62%</div>
+        <div class="progress-sub">3 of 5 sections complete</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CENTER -->
+  <div class="center" id="center-content">
+
+    <!-- STEP: LOAN & PROPERTY -->
+    <div class="page-header">
+      <div class="page-title">Loan & Property Details</div>
+      <div class="page-sub">Tell us about the loan you're applying for and the property being financed.</div>
+    </div>
+
+    <!-- LOAN DETAILS -->
+    <div class="section-card" id="section-loan">
+      <div class="section-header">
+        <div class="section-title">Loan Details</div>
+        <div class="section-desc">How much are you looking to borrow and why?</div>
+      </div>
+      <div class="form-grid form-grid-2">
+        <div class="field">
+          <div class="field-label">Loan Amount <span class="req">*</span></div>
+          <div class="input-prefix">
+            <span class="prefix">₹</span>
+            <input type="text" id="loan-amount" value="15,00,000" oninput="updateScore()">
+          </div>
+        </div>
+        <div class="field">
+          <div class="field-label">Loan Purpose <span class="req">*</span> <span class="ai-tag">AI-analyzed</span></div>
+          <select id="loan-purpose" onchange="updateScore()">
+            <option value="home">Home Purchase</option>
+            <option value="personal">Personal Loan</option>
+            <option value="business">Business Loan</option>
+            <option value="education">Education Loan</option>
+            <option value="vehicle">Vehicle Loan</option>
+          </select>
+        </div>
+        <div class="field">
+          <div class="field-label">Loan Tenure</div>
+          <select id="tenure" onchange="updateScore()">
+            <option>5 Years</option>
+            <option selected>10 Years</option>
+            <option>15 Years</option>
+            <option>20 Years</option>
+          </select>
+        </div>
+        <div class="field">
+          <div class="field-label">Interest Type</div>
+          <select>
+            <option>Fixed Rate</option>
+            <option selected>Floating Rate</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- PROPERTY DETAILS -->
+    <div class="section-card" id="section-prop">
+      <div class="section-header">
+        <div class="section-title">Property Details</div>
+        <div class="section-desc">Tell us about the property you're financing.</div>
+      </div>
+      <div class="form-grid" style="gap:12px">
+        <div class="field">
+          <div class="field-label">Property Address <span class="req">*</span></div>
+          <input type="text" value="42 MG Road, Koregaon Park" placeholder="Street address">
+        </div>
+        <div class="form-grid form-grid-3">
+          <div class="field">
+            <div class="field-label">City</div>
+            <input type="text" value="Pune">
+          </div>
+          <div class="field">
+            <div class="field-label">State</div>
+            <select><option>Maharashtra</option><option>Karnataka</option><option>Delhi</option></select>
+          </div>
+          <div class="field">
+            <div class="field-label">PIN Code</div>
+            <input type="text" value="411001">
+          </div>
+        </div>
+        <div class="form-grid form-grid-2">
+          <div class="field">
+            <div class="field-label">Property Value <span class="ai-tag">OCR verified</span></div>
+            <div class="input-prefix">
+              <span class="prefix">₹</span>
+              <input type="text" id="prop-value" value="20,00,000" oninput="updateScore()">
+            </div>
+          </div>
+          <div class="field">
+            <div class="field-label">Occupancy Type <span class="req">*</span></div>
+            <select id="occ-type" onchange="updateScore()">
+              <option>Primary Residence</option>
+              <option>Second Home</option>
+              <option>Investment Property</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <div class="field-label">Property Characteristics</div>
+          <div class="checkbox-group">
+            <div class="checkbox-item" onclick="toggleCheck(this)">
+              <div class="custom-cb">✓</div>
+              Mixed Use Property
+            </div>
+            <div class="checkbox-item" onclick="toggleCheck(this)">
+              <div class="custom-cb"></div>
+              Under Construction
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- AI READINESS SCORE -->
+    <div class="section-card" id="section-score" style="border-color:rgba(232,168,76,0.2)">
+      <div class="section-header">
+        <div class="section-title" style="display:flex;align-items:center;gap:8px;">
+          <span>AI Loan Readiness Score</span>
+          <span style="font-size:10px;background:var(--gold-dim);color:var(--gold);padding:2px 8px;border-radius:20px;border:1px solid rgba(232,168,76,0.2)">Live</span>
+        </div>
+        <div class="section-desc">Real-time evaluation based on your inputs · Updates as you type</div>
+      </div>
+
+      <div class="score-widget" style="background:var(--bg);border-color:rgba(232,168,76,0.15);margin-bottom:14px">
+        <div class="score-ring">
+          <svg width="72" height="72" viewBox="0 0 72 72">
+            <circle cx="36" cy="36" r="30" fill="none" stroke="#1a2035" stroke-width="6"/>
+            <circle cx="36" cy="36" r="30" fill="none" stroke="url(#sg)" stroke-width="6"
+              stroke-dasharray="188.5" id="score-circle" stroke-dashoffset="70" stroke-linecap="round"/>
+            <defs>
+              <linearGradient id="sg" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#e8a84c"/>
+                <stop offset="100%" stop-color="#f5c878"/>
+              </linearGradient>
+            </defs>
+          </svg>
+          <div class="score-center">
+            <div class="score-num" id="score-display">78</div>
+            <div class="score-label">/ 100</div>
+          </div>
+        </div>
+        <div class="score-info">
+          <div class="score-title" id="score-verdict">Good Standing — Likely Approved</div>
+          <div class="score-desc" id="score-desc">Your profile meets most lender requirements. A few improvements could strengthen your application.</div>
+          <div class="score-bars">
+            <div class="score-bar-item tooltip">
+              <div class="score-bar-label">Income fit</div>
+              <div class="score-bar-track"><div class="score-bar-fill" id="bar1" style="width:82%;background:var(--green)"></div></div>
+              <div class="tooltip-text">EMI/Income ratio: 24%</div>
+            </div>
+            <div class="score-bar-item tooltip">
+              <div class="score-bar-label">LTV ratio</div>
+              <div class="score-bar-track"><div class="score-bar-fill" id="bar2" style="width:75%;background:var(--gold)"></div></div>
+              <div class="tooltip-text">Loan-to-Value: 75%</div>
+            </div>
+            <div class="score-bar-item tooltip">
+              <div class="score-bar-label">Doc score</div>
+              <div class="score-bar-track"><div class="score-bar-fill" id="bar3" style="width:60%;background:var(--red)"></div></div>
+              <div class="tooltip-text">2 of 5 docs verified</div>
+            </div>
+            <div class="score-bar-item tooltip">
+              <div class="score-bar-label">Purpose risk</div>
+              <div class="score-bar-track"><div class="score-bar-fill" id="bar4" style="width:88%;background:var(--green)"></div></div>
+              <div class="tooltip-text">Home loan = low risk</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="suggestion-list" id="suggestions">
+        <div class="suggestion-item ok">
+          <div class="sug-icon">✅</div>
+          <div class="sug-text"><strong>EMI burden is healthy.</strong> Your estimated monthly EMI is ₹19,800, which is 24% of declared income — within safe limits.</div>
+        </div>
+        <div class="suggestion-item tip">
+          <div class="sug-icon">⚠️</div>
+          <div class="sug-text"><strong>Upload salary slips to boost score +8 pts.</strong> Document verification is incomplete. Upload last 3 months of payslips for faster approval.</div>
+        </div>
+        <div class="suggestion-item warn">
+          <div class="sug-icon">📋</div>
+          <div class="sug-text"><strong>LTV at 75% — consider ₹1L more down payment.</strong> Reducing loan to ₹14L brings LTV to 70% and unlocks better interest rates.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="form-footer">
+      <button class="btn btn-ghost" onclick="goStep(1)">← Back</button>
+      <div style="display:flex;gap:10px">
+        <button class="btn btn-ghost" onclick="saveDraft()">Save Draft</button>
+        <button class="btn btn-primary" onclick="goStep(3)">Continue to Documents →</button>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- AI PANEL -->
+  <div class="ai-panel">
+    <div class="ai-header">
+      <div class="ai-avatar">🤖</div>
+      <div>
+        <div class="ai-name">CredGuard AI</div>
+        <div class="ai-status">Online · responding instantly</div>
+      </div>
+    </div>
+
+    <div class="ai-tabs">
+      <div class="ai-tab active" onclick="switchAITab('chat')" id="tab-chat">AI Assistant</div>
+      <div class="ai-tab" onclick="switchAITab('scam')" id="tab-scam">ScamShield</div>
+      <div class="ai-tab" onclick="switchAITab('twin')" id="tab-twin">Fin. Twin</div>
+    </div>
+
+    <!-- CHAT TAB -->
+    <div class="ai-body" id="ai-chat" style="display:flex">
+      <div class="msg">
+        <div class="msg-meta">CredGuard AI · now</div>
+        <div class="msg-bubble ai">
+          Hello Samidha! I'm analyzing your loan application in real time. Your current readiness score is <strong style="color:var(--gold)">78/100</strong>.<br><br>
+          Here's what I'm seeing so far — your income-to-EMI ratio looks great, but document verification will be key for final approval. Ask me anything!
+        </div>
+      </div>
+
+      <div class="divider-label">Quick questions</div>
+
+      <div class="ai-quick-prompts">
+        <div class="quick-prompt" onclick="askQuestion(this, 'What does LTV ratio mean for my loan?')">💬 What does LTV ratio mean for my loan?</div>
+        <div class="quick-prompt" onclick="askQuestion(this, 'How can I improve my readiness score?')">📈 How can I improve my readiness score?</div>
+        <div class="quick-prompt" onclick="askQuestion(this, 'Is my EMI amount affordable?')">🧮 Is my EMI amount affordable?</div>
+        <div class="quick-prompt" onclick="askQuestion(this, 'What documents do I need to upload?')">📎 What documents do I need?</div>
+      </div>
+
+      <div class="typing-bubble" id="typing-indicator">
+        <div class="typing"><span></span><span></span><span></span></div>
+      </div>
+    </div>
+
+    <!-- SCAM TAB -->
+    <div class="ai-body" id="ai-scam" style="display:none">
+      <div style="font-size:12px;color:var(--text2);line-height:1.6;padding:4px 0 8px">
+        <strong style="color:var(--text)">ScamShield Training</strong><br>
+        Identify these real-world fraud scenarios that target loan applicants. Tap your response to get instant feedback.
+      </div>
+
+      <div class="scam-card">
+        <div class="scam-header">
+          <div class="scam-badge danger">Scenario 1</div>
+          <div style="font-size:11px;color:var(--text2);flex:1">Fake bank call</div>
+        </div>
+        <div class="scam-body">
+          "Hello, this is HDFC Bank. Your home loan of ₹15L has been approved! To release funds, please share the OTP sent to your phone with our verification agent within 2 minutes."
+        </div>
+        <div class="scam-score-bar">
+          <div class="scam-score-label">Scam probability</div>
+          <div class="scam-score-track"><div class="scam-score-fill" style="width:94%;background:var(--red)"></div></div>
+          <span style="font-size:10px;color:var(--red);font-weight:600">94%</span>
+        </div>
+        <div class="scam-actions">
+          <button class="scam-btn trust" onclick="answerScam(this, false, 0)">I'd share the OTP</button>
+          <button class="scam-btn report" onclick="answerScam(this, true, 0)">This is a scam</button>
+        </div>
+        <div class="scam-result" id="scam-result-0"></div>
+      </div>
+
+      <div class="scam-card">
+        <div class="scam-header">
+          <div class="scam-badge danger">Scenario 2</div>
+          <div style="font-size:11px;color:var(--text2);flex:1">Processing fee demand</div>
+        </div>
+        <div class="scam-body">
+          "Congratulations! Your loan is pre-approved. Pay a ₹5,000 processing fee via UPI to our agent's personal number and receive your loan within 24 hours."
+        </div>
+        <div class="scam-score-bar">
+          <div class="scam-score-label">Scam probability</div>
+          <div class="scam-score-track"><div class="scam-score-fill" style="width:98%;background:var(--red)"></div></div>
+          <span style="font-size:10px;color:var(--red);font-weight:600">98%</span>
+        </div>
+        <div class="scam-actions">
+          <button class="scam-btn trust" onclick="answerScam(this, false, 1)">Seems legit, I'd pay</button>
+          <button class="scam-btn report" onclick="answerScam(this, true, 1)">Scam — I'd report it</button>
+        </div>
+        <div class="scam-result" id="scam-result-1"></div>
+      </div>
+
+      <div class="scam-card">
+        <div class="scam-header">
+          <div class="scam-badge safe">Scenario 3</div>
+          <div style="font-size:11px;color:var(--text2);flex:1">Legitimate message</div>
+        </div>
+        <div class="scam-body">
+          "Dear Customer, your CredGuard application #CG2024 requires document submission. Login at credguard.in and upload via your dashboard. No fees required at this stage."
+        </div>
+        <div class="scam-score-bar">
+          <div class="scam-score-label">Scam probability</div>
+          <div class="scam-score-track"><div class="scam-score-fill" style="width:8%;background:var(--green)"></div></div>
+          <span style="font-size:10px;color:var(--green);font-weight:600">8%</span>
+        </div>
+        <div class="scam-actions">
+          <button class="scam-btn trust" onclick="answerScam(this, true, 2)">Looks legitimate</button>
+          <button class="scam-btn report" onclick="answerScam(this, false, 2)">Could be a scam</button>
+        </div>
+        <div class="scam-result" id="scam-result-2"></div>
+      </div>
+    </div>
+
+    <!-- FINANCIAL TWIN TAB -->
+    <div class="ai-body" id="ai-twin" style="display:none">
+      <div style="font-size:12px;color:var(--text2);line-height:1.6;padding:4px 0 8px">
+        <strong style="color:var(--text)">AI Financial Twin</strong><br>
+        Simulate what-if scenarios based on your loan profile.
+      </div>
+
+      <div style="background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius);padding:14px;margin-bottom:10px">
+        <div style="font-size:11px;color:var(--text2);margin-bottom:10px">If income drops by...</div>
+        <input type="range" min="10" max="60" value="20" oninput="updateTwin(this.value)" style="width:100%;margin-bottom:10px">
+        <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--text3);margin-top:-6px;margin-bottom:10px">
+          <span>10%</span><span>35%</span><span>60%</span>
+        </div>
+        <div style="background:var(--bg4);border-radius:8px;padding:10px 12px">
+          <div style="font-size:11px;color:var(--text2);margin-bottom:6px">Simulated outcome</div>
+          <div id="twin-result" style="font-size:13px;color:var(--green);font-weight:500">✓ EMI still affordable at 20% drop</div>
+          <div id="twin-detail" style="font-size:11px;color:var(--text3);margin-top:4px">New EMI/income ratio: 30% — within safe threshold</div>
+        </div>
+      </div>
+
+      <div style="background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius);padding:14px;margin-bottom:10px">
+        <div style="font-size:11px;color:var(--text2);margin-bottom:10px">If loan amount increases by ₹</div>
+        <input type="range" min="0" max="500000" step="50000" value="0" oninput="updateLoanSim(this.value)" style="width:100%;margin-bottom:10px">
+        <div style="background:var(--bg4);border-radius:8px;padding:10px 12px">
+          <div style="font-size:11px;color:var(--text2);margin-bottom:4px">New estimated EMI</div>
+          <div id="emi-sim" style="font-size:20px;font-weight:700;font-family:'Syne',sans-serif;color:var(--gold)">₹19,800/mo</div>
+          <div id="emi-status" style="font-size:11px;color:var(--green);margin-top:2px">✓ Within safe range</div>
+        </div>
+      </div>
+
+      <div style="background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius);padding:14px">
+        <div style="font-size:11px;font-weight:600;color:var(--text);margin-bottom:10px">Score impact simulator</div>
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--text2);padding:6px 0;border-bottom:1px solid var(--border)">
+            <span>Upload all 5 documents</span>
+            <span style="color:var(--green);font-weight:500">+12 pts</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--text2);padding:6px 0;border-bottom:1px solid var(--border)">
+            <span>Reduce loan by ₹1L</span>
+            <span style="color:var(--green);font-weight:500">+5 pts</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--text2);padding:6px 0;border-bottom:1px solid var(--border)">
+            <span>Add co-applicant</span>
+            <span style="color:var(--green);font-weight:500">+8 pts</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--text2);padding:6px 0">
+            <span>Clear existing EMIs</span>
+            <span style="color:var(--green);font-weight:500">+6 pts</span>
+          </div>
+        </div>
+        <div style="margin-top:12px;padding:8px 10px;background:var(--gold-dim);border-radius:8px;border:1px solid rgba(232,168,76,0.2)">
+          <div style="font-size:10px;color:var(--text2)">Potential max score</div>
+          <div style="font-size:18px;font-weight:700;font-family:'Syne',sans-serif;color:var(--gold)">109 → capped at 100</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- INPUT ROW -->
+    <div class="ai-input-row" id="ai-input-row">
+      <input class="ai-input" id="ai-text-input" placeholder="Ask CredGuard AI anything..." onkeydown="handleKey(event)">
+      <button class="send-btn" onclick="sendMessage()">
+        <svg viewBox="0 0 24 24"><path d="M22 2L11 13M22 2L15 22 11 13 2 9l20-7z"/></svg>
+      </button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  // ---- SCORE LOGIC ----
+  const answers = {
+    0: { correct: false, explanation: "🚨 Never share OTPs with anyone! Banks never ask for OTPs over calls. This is a classic phone scam — hang up and call your bank's official number." },
+    1: { correct: false, explanation: "🚨 Real banks never ask for upfront fees to personal UPI numbers. This is a 'fee advance' scam. Report to cybercrime.gov.in" },
+    2: { correct: true, explanation: "✅ Correct! This message is legitimate — it directs you to an official platform, mentions a specific application ID, and asks for no payments." }
+  };
+
+  function answerScam(btn, isScam, idx) {
+    const isCorrect = (isScam === answers[idx].correct);
+    const res = document.getElementById('scam-result-' + idx);
+    res.className = 'scam-result show ' + (isCorrect ? 'correct' : 'wrong');
+    res.innerHTML = answers[idx].explanation;
+    btn.parentElement.querySelectorAll('.scam-btn').forEach(b => b.disabled = true);
+  }
+
+  function updateScore() {
+    const loanAmt = parseInt((document.getElementById('loan-amount').value || '1500000').replace(/[^\d]/g,'')) || 1500000;
+    const propVal = parseInt((document.getElementById('prop-value').value || '2000000').replace(/[^\d]/g,'')) || 2000000;
+    const purpose = document.getElementById('loan-purpose').value;
+
+    const ltv = (loanAmt / propVal) * 100;
+    const purposeScore = { home: 88, education: 82, vehicle: 75, personal: 65, business: 60 };
+    const ltvScore = ltv < 60 ? 90 : ltv < 70 ? 80 : ltv < 80 ? 70 : ltv < 90 ? 55 : 40;
+    const incomeScore = 82;
+    const docScore = 60;
+
+    const total = Math.round((incomeScore * 0.3 + ltvScore * 0.3 + (purposeScore[purpose] || 70) * 0.2 + docScore * 0.2));
+
+    document.getElementById('score-display').textContent = total;
+    const offset = 188.5 - (total / 100 * 188.5);
+    document.getElementById('score-circle').setAttribute('stroke-dashoffset', offset);
+
+    document.getElementById('bar2').style.width = Math.min(ltvScore, 100) + '%';
+    document.getElementById('bar2').style.background = ltvScore > 75 ? 'var(--green)' : ltvScore > 55 ? 'var(--gold)' : 'var(--red)';
+    document.getElementById('bar4').style.width = (purposeScore[purpose] || 70) + '%';
+
+    let verdict, desc;
+    if (total >= 85) { verdict = '🟢 Excellent — Strong Approval Likely'; desc = 'Your profile is highly competitive. Most lenders will approve at favorable rates.'; }
+    else if (total >= 70) { verdict = '🟡 Good Standing — Likely Approved'; desc = 'Your profile meets most lender requirements. Minor improvements can unlock better rates.'; }
+    else if (total >= 55) { verdict = '🟠 Fair — Needs Improvement'; desc = 'You may face conditions or higher rates. Review the suggestions below to strengthen your profile.'; }
+    else { verdict = '🔴 Weak Profile — High Risk'; desc = 'Significant gaps detected. Consider reducing loan amount or improving documentation.'; }
+
+    document.getElementById('score-verdict').textContent = verdict;
+    document.getElementById('score-desc').textContent = desc;
+  }
+
+  function updateTwin(val) {
+    const drop = parseInt(val);
+    const newRatio = Math.round(24 * (100 / (100 - drop)));
+    const res = document.getElementById('twin-result');
+    const det = document.getElementById('twin-detail');
+    if (newRatio <= 40) {
+      res.style.color = 'var(--green)';
+      res.textContent = '✓ EMI still affordable at ' + drop + '% income drop';
+      det.textContent = 'New EMI/income ratio: ' + newRatio + '% — within safe threshold';
+    } else if (newRatio <= 55) {
+      res.style.color = 'var(--gold)';
+      res.textContent = '⚠ EMI becomes strained at ' + drop + '% drop';
+      det.textContent = 'New EMI/income ratio: ' + newRatio + '% — approaching limit';
+    } else {
+      res.style.color = 'var(--red)';
+      res.textContent = '✗ EMI unaffordable at ' + drop + '% income drop';
+      det.textContent = 'New EMI/income ratio: ' + newRatio + '% — exceeds safe threshold';
+    }
+  }
+
+  function updateLoanSim(val) {
+    const base = 1500000;
+    const extra = parseInt(val);
+    const total = base + extra;
+    const rate = 0.085 / 12;
+    const n = 120;
+    const emi = Math.round(total * rate * Math.pow(1 + rate, n) / (Math.pow(1 + rate, n) - 1));
+    document.getElementById('emi-sim').textContent = '₹' + emi.toLocaleString('en-IN') + '/mo';
+    const ratio = (emi / 82000) * 100;
+    const st = document.getElementById('emi-status');
+    if (ratio <= 35) { st.style.color = 'var(--green)'; st.textContent = '✓ Within safe range (' + Math.round(ratio) + '% of income)'; }
+    else if (ratio <= 50) { st.style.color = 'var(--gold)'; st.textContent = '⚠ Approaching limit (' + Math.round(ratio) + '% of income)'; }
+    else { st.style.color = 'var(--red)'; st.textContent = '✗ Exceeds safe limit (' + Math.round(ratio) + '% of income)'; }
+  }
+
+  // ---- AI CHAT ----
+  const aiResponses = {
+    'ltv': 'LTV (Loan-to-Value) ratio is the loan amount divided by property value. Your current LTV is 75% (₹15L / ₹20L). Most Indian banks prefer ≤80% for home loans. A lower LTV = less risk for the lender = better interest rates for you.',
+    'score': 'To improve your readiness score from 78 to 90+, focus on these 3 things:\n\n• Upload all 5 required documents (+12 pts)\n• Add a co-applicant with income (+8 pts)\n• Reduce loan amount by ₹1L (+5 pts)\n\nThese changes could push you into the "Excellent" tier and unlock better rates.',
+    'emi': 'Based on ₹15L at 8.5% for 10 years, your estimated EMI is ₹18,600/month. This is 22.7% of your declared monthly income of ₹82,000 — well within the safe 35-40% threshold most banks use. You\'re in a good position.',
+    'docs': 'For a home loan, you\'ll need:\n\n• Aadhaar card (identity proof)\n• PAN card (mandatory for loans above ₹5L)\n• Last 3 months salary slips\n• 6 months bank statements\n• Property documents (sale deed / agreement)\n\nYou can upload them in the next step — our AI will verify them instantly.',
+    'default': 'Great question! For your ₹15L home loan application, here\'s what I can tell you: your profile looks solid overall with a 78/100 readiness score. The main areas to focus on are document completion and maintaining your healthy EMI-to-income ratio. Is there a specific aspect of the loan process you\'d like me to explain?'
+  };
+
+  function getAIResponse(text) {
+    text = text.toLowerCase();
+    if (text.includes('ltv') || text.includes('loan to value') || text.includes('ratio')) return aiResponses.ltv;
+    if (text.includes('improve') || text.includes('score') || text.includes('boost')) return aiResponses.score;
+    if (text.includes('emi') || text.includes('afford') || text.includes('monthly')) return aiResponses.emi;
+    if (text.includes('document') || text.includes('upload') || text.includes('paper')) return aiResponses.docs;
+    return aiResponses.default;
+  }
+
+  function askQuestion(el, question) {
+    document.getElementById('ai-text-input').value = question;
+    sendMessage();
+  }
+
+  function sendMessage() {
+    const input = document.getElementById('ai-text-input');
+    const text = input.value.trim();
+    if (!text) return;
+
+    const body = document.getElementById('ai-chat');
+    const typing = document.getElementById('typing-indicator');
+
+    const userMsg = document.createElement('div');
+    userMsg.className = 'msg';
+    userMsg.innerHTML = `<div class="msg-meta" style="text-align:right">You · now</div><div class="msg-bubble user">${text}</div>`;
+    body.insertBefore(userMsg, typing);
+    input.value = '';
+
+    typing.className = 'typing-bubble show';
+    body.scrollTop = body.scrollHeight;
+
+    setTimeout(() => {
+      typing.className = 'typing-bubble';
+      const aiMsg = document.createElement('div');
+      aiMsg.className = 'msg';
+      const resp = getAIResponse(text);
+      aiMsg.innerHTML = `<div class="msg-meta">CredGuard AI · now</div><div class="msg-bubble ai">${resp.replace(/\n/g,'<br>')}</div>`;
+      body.insertBefore(aiMsg, typing);
+      body.scrollTop = body.scrollHeight;
+    }, 1200);
+  }
+
+  function handleKey(e) {
+    if (e.key === 'Enter') sendMessage();
+  }
+
+  // ---- TABS ----
+  function switchAITab(tab) {
+    ['chat','scam','twin'].forEach(t => {
+      document.getElementById('ai-' + t).style.display = 'none';
+      const tabEl = document.getElementById('tab-' + t);
+      if (tabEl) tabEl.className = 'ai-tab';
+    });
+    document.getElementById('ai-' + tab).style.display = 'flex';
+    const activeTab = document.getElementById('tab-' + tab);
+    if (activeTab) activeTab.className = 'ai-tab active';
+    document.getElementById('ai-input-row').style.display = tab === 'chat' ? 'flex' : 'none';
+  }
+
+  // ---- NAV ----
+  function goStep(step) {
+    const msgs = ['Opening Borrower Info...', 'Opening Income Details...', 'You are on Loan & Property', 'Opening Document Upload...', 'Opening Declarations...'];
+    if (step === 2) return;
+    const body = document.getElementById('ai-chat');
+    const typing = document.getElementById('typing-indicator');
+    const aiMsg = document.createElement('div');
+    aiMsg.className = 'msg';
+    aiMsg.innerHTML = `<div class="msg-meta">CredGuard AI · now</div><div class="msg-bubble ai">${msgs[step]} This section of the full app would load here in the complete build.</div>`;
+    body.insertBefore(aiMsg, typing);
+    body.scrollTop = body.scrollHeight;
+    switchAITab('chat');
+  }
+
+  // ---- CHECKBOX ----
+  function toggleCheck(el) {
+    el.classList.toggle('checked');
+  }
+
+  // ---- SAVE DRAFT ----
+  function saveDraft() {
+    const body = document.getElementById('ai-chat');
+    const typing = document.getElementById('typing-indicator');
+    const aiMsg = document.createElement('div');
+    aiMsg.className = 'msg';
+    aiMsg.innerHTML = `<div class="msg-meta">CredGuard AI · now</div><div class="msg-bubble ai">✅ <strong>Draft saved!</strong> Your application progress is saved. You can resume anytime. Current score: <strong style="color:var(--gold)">${document.getElementById('score-display').textContent}/100</strong></div>`;
+    body.insertBefore(aiMsg, typing);
+    body.scrollTop = body.scrollHeight;
+    switchAITab('chat');
+  }
+</script>
+</body>
+</html>
